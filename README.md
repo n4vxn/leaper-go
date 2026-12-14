@@ -70,11 +70,29 @@ phase 1: filter hot ranges the rewrite will invalidate    phase 2: prefetch
   compaction it fetches the predicted hot ranges back by their new block ids.
   Overlap is checked with binary search over the sorted block ranges.
 
+## Layout
+
+| Path | Role |
+|---|---|
+| `pkg/lsm/lsm.go` | base level, L1 write buffer, LRU cache, compaction |
+| `pkg/collector/collector.go` | sampled access counts and granularity selection |
+| `pkg/model/gbdt.go` | arrival-rate features and boosted-stump classifier |
+| `pkg/prefetch/prefetcher.go` | overlap check and two-phase prefetch |
+| `cmd/leaper/main.go` | shared workload and strategy comparison table |
+
 ## Run
 
 ```
 go run ./cmd/leaper -keys 65536 -ops 200000 -cycles 8 -cache 512 -seed 7
 ```
+
+| Flag | Default | Meaning |
+|---|---:|---|
+| `-keys` | 65536 | key space size |
+| `-ops` | 200000 | operations per strategy |
+| `-cycles` | 8 | compaction epochs |
+| `-cache` | 512 | block cache capacity |
+| `-seed` | 7 | workload seed |
 
 The workload is one shared trace with a Zipf-like hot band, replayed against a
 fresh LSM and cache for each strategy, so all three see identical accesses.
